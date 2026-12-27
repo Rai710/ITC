@@ -1,0 +1,5 @@
+# Versi dari lingkungan .venv312 yang digunakan proyek ini.
+mediapipe==1.0.1
+numpy==2.5.3
+opencv-contrib-python==5.0.0.93
+streamlit==1.64.0

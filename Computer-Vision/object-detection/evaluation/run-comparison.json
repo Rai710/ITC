@@ -1,0 +1,35 @@
+[
+  {
+    "run": "D4V5",
+    "dataset_version": 4,
+    "epochs_completed": 50,
+    "best_epoch_by_map50_95": 47,
+    "precision": 0.87948,
+    "recall": 0.82661,
+    "map50_at_best_epoch": 0.86035,
+    "map50_95": 0.65366,
+    "peak_map50": 0.86035
+  },
+  {
+    "run": "D4V6",
+    "dataset_version": 5,
+    "epochs_completed": 30,
+    "best_epoch_by_map50_95": 30,
+    "precision": 0.86338,
+    "recall": 0.83621,
+    "map50_at_best_epoch": 0.86909,
+    "map50_95": 0.65818,
+    "peak_map50": 0.86909
+  },
+  {
+    "run": "v6",
+    "dataset_version": 3,
+    "epochs_completed": 40,
+    "best_epoch_by_map50_95": 38,
+    "precision": 0.88215,
+    "recall": 0.84041,
+    "map50_at_best_epoch": 0.86065,
+    "map50_95": 0.65054,
+    "peak_map50": 0.8635
+  }
+]

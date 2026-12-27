@@ -1,0 +1,19 @@
+# Lingkungan dan cache Python
+.venv/
+.venv312/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Data biometrik lokal dan model biner
+data_wajah/*
+!data_wajah/.gitkeep
+models/*.task
+models/*.onnx
+
+# Pengaturan lokal
+.streamlit/secrets.toml
+.env
+.DS_Store
+Thumbs.db

@@ -1,0 +1,31 @@
+test_importing_live_demos_does_not_open_camera (test_app.AppTests.test_importing_live_demos_does_not_open_camera) ... ok
+test_main_menus_render_without_errors (test_app.AppTests.test_main_menus_render_without_errors) ... 2026-12-27 16:23:59.622 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_photo_demos_render_without_errors (test_app.AppTests.test_photo_demos_render_without_errors) ... 2026-12-27 16:24:00.733 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-27 16:24:01.205 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-27 16:24:01.601 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_saved_profile_can_be_displayed (test_app.AppTests.test_saved_profile_can_be_displayed) ... 2026-12-27 16:24:01.992 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_blank_photo_is_rejected_by_mediapipe (test_app.ModelTests.test_blank_photo_is_rejected_by_mediapipe) ... WARNING: Logging before InitGoogle() is written to STDERR
+W0000 00:00:1798363442.548516   16372 face_landmarker_graph.cc:180] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1798363442.559022   12996 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798363442.574681    2096 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+ok
+test_sface_loads_and_produces_128_features (test_app.ModelTests.test_sface_loads_and_produces_128_features) ... ok
+test_five_points_and_small_face_rejection (test_core.GeometryTests.test_five_points_and_small_face_rejection) ... ok
+test_normalization (test_core.GeometryTests.test_normalization) ... ok
+test_decision_rules (test_core.MatchingTests.test_decision_rules) ... ok
+test_invalid_vectors_and_settings_are_rejected (test_core.MatchingTests.test_invalid_vectors_and_settings_are_rejected) ... ok
+test_scale_and_order_do_not_change_identity (test_core.MatchingTests.test_scale_and_order_do_not_change_identity) ... ok
+test_corrupt_profile_blocks_enrollment_without_overwriting (test_core.ProfileTests.test_corrupt_profile_blocks_enrollment_without_overwriting) ... ok
+test_duplicate_name_does_not_write_another_profile (test_core.ProfileTests.test_duplicate_name_does_not_write_another_profile) ... ok
+test_mismatched_model_is_reported (test_core.ProfileTests.test_mismatched_model_is_reported) ... ok
+test_path_traversal_ids_are_rejected (test_core.ProfileTests.test_path_traversal_ids_are_rejected) ... ok
+test_round_trip_and_delete_only_selected_profile (test_core.ProfileTests.test_round_trip_and_delete_only_selected_profile) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 3.293s
+
+OK

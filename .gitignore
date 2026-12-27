@@ -1,0 +1,25 @@
+# Local data, credentials, model weights and generated output
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.secret
+credentials*
+secrets*
+data/
+datasets/
+runs/
+models/*.pt
+models/*.onnx
+*.pt
+*.onnx
+*.pth
+*.mp4
+*.avi
+.cache/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/

@@ -1,0 +1,36 @@
+{
+  "metadata": {
+    "date": "2026-08-09T18:06:30.676740+00:00",
+    "version": "8.4.117",
+    "license": "AGPL-3.0 (https://ultralytics.com/license)"
+  },
+  "training_args": {
+    "task": "detect",
+    "model": "yolov8n.pt",
+    "data": "data.yaml",
+    "epochs": 30,
+    "imgsz": 640,
+    "batch": 16,
+    "optimizer": "auto",
+    "lr0": 0.01,
+    "lrf": 0.01,
+    "weight_decay": 0.0005,
+    "patience": 30,
+    "cos_lr": false,
+    "pretrained": true,
+    "seed": 0,
+    "deterministic": true,
+    "workers": 8,
+    "amp": true,
+    "rect": false,
+    "resume": false
+  },
+  "validation_metrics_from_checkpoint": {
+    "metrics/precision(B)": 0.86338,
+    "metrics/recall(B)": 0.83621,
+    "metrics/mAP50(B)": 0.86909,
+    "metrics/mAP50-95(B)": 0.65818,
+    "fitness": 0.65818
+  },
+  "sha256": "52f16046b90ea713e3738771a6baed2f7bcbb7db99079093d078af259380d84b"
+}

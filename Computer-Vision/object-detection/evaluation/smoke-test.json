@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "task": "detect",
+  "classes": {
+    "0": "Auto",
+    "1": "Bus",
+    "2": "Car",
+    "3": "Truck",
+    "4": "Two Wheeler"
+  },
+  "input": "synthetic constant-gray 640x640 RGB image",
+  "detected_instances": 0,
+  "mask_count": 0,
+  "ultralytics": "8.4.182",
+  "torch": "2.14.1+cpu",
+  "device": "cpu",
+  "note": "Model load and prediction smoke test; not accuracy or dataset evaluation."
+}

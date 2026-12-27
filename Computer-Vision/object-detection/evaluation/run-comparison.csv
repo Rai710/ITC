@@ -1,0 +1,4 @@
+run,dataset_version,epochs_completed,best_epoch_by_map50_95,precision,recall,map50_at_best_epoch,map50_95,peak_map50
+D4V5,4,50,47,0.87948,0.82661,0.86035,0.65366,0.86035
+D4V6,5,30,30,0.86338,0.83621,0.86909,0.65818,0.86909
+v6,3,40,38,0.88215,0.84041,0.86065,0.65054,0.8635
