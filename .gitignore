@@ -1,7 +1,6 @@
 # Local data, credentials, model weights and generated output
 .env
 .env.*
-!.env.example
 *.pem
 *.key
 *.secret
@@ -23,3 +22,17 @@ venv/
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
+
+# Allow only the curated text reference used by DevAgent RAG (not a training dataset).
+!LLM/DevAgent-Cpp/data/
+LLM/DevAgent-Cpp/data/*
+!LLM/DevAgent-Cpp/data/cpp_knowledge.txt
+
+# Additional local model and credential artifacts
+*.task
+*.safetensors
+*.ckpt
+*.p12
+*.pfx
+*.sqlite
+*.db

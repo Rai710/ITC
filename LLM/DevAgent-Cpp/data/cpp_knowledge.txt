@@ -1,0 +1,302 @@
+DevAgent — Panduan C++17 dan Diagnosis Error
+
+Ringkasan berbahasa Indonesia dari dokumentasi Microsoft C++ dan GCC. Contoh di sini memakai C++17.
+
+## Kurung kurawal, titik koma, dan blok kode
+Kurung kurawal membuka dan menutup blok. Badan fungsi biasanya berupa blok. Pada if, for, dan while, kurung kurawal membantu mengelompokkan beberapa pernyataan sebagai satu badan. Indentasi memudahkan pembaca melihat struktur, sedangkan kurung kurawal menentukan batas blok. Deklarasi variabel, pernyataan ekspresi, dan pernyataan return diakhiri dengan titik koma. Definisi fungsi biasa berakhir setelah kurung kurawal penutup badan fungsi. Beberapa bentuk lain punya aturan berbeda, misalnya definisi class dan do-while diakhiri dengan titik koma.
+
+Titik koma yang hilang dapat dilaporkan di baris setelah sumber masalah. Contoh berikut sengaja menghilangkan titik koma setelah int nilai = 90.
+
+    int main() {
+        int nilai = 90
+        return 0;
+    }
+
+Jika diagnostik menunjuk ke baris return, baca pernyataan sebelumnya. Tambahkan titik koma setelah deklarasi variabel.
+
+    int main() {
+        int nilai = 90;
+        return 0;
+    }
+
+Kalau compiler melaporkan expected ',' or ';' before 'std', baca juga baris sebelum std::cout. Kata before menunjukkan token berikutnya yang membuat compiler sadar ada pemisah yang hilang. Periksa pasangan kurung kurawal dari blok terdalam ke luar jika compiler mengeluh di akhir file. Satu kurung penutup yang hilang dapat membuat compiler menganggap fungsi berikutnya masih berada di dalam fungsi sebelumnya.
+
+Titik koma setelah kondisi, seperti if (lulus);, membentuk pernyataan kosong. Blok yang muncul setelahnya menjadi pernyataan terpisah dan dapat berjalan walaupun kondisi salah. Aturan ini juga berlaku jika titik koma terselip setelah header for. Saat membaca kode, cocokkan badan blok dengan header yang secara sintaks mengendalikannya.
+
+Sumber
+https://learn.microsoft.com/en-us/cpp/cpp/statements-cpp?view=msvc-170
+
+## Variabel, tipe data, dan konversi
+Deklarasi variabel menentukan tipe dan nama. Gunakan int untuk banyak perhitungan bilangan bulat, double untuk perhitungan pecahan, bool untuk nilai benar atau salah, dan char untuk satu unit karakter. Rentang tipe bergantung pada implementasi dan target, jadi ukuran int tidak selalu sama di setiap platform. Untuk membaca batas tipe pada compiler yang dipakai, gunakan std::numeric_limits dari header <limits>.
+
+Inisialisasi memberi nilai awal ketika objek dibuat. Variabel lokal seperti int jumlah; dapat memiliki nilai tak tentu sebelum diisi. Tulis int jumlah{} untuk memulainya dari nol. const menyatakan bahwa nilai objek tidak boleh diubah lewat nama itu. constexpr dapat dipakai saat nilainya harus tersedia sebagai ekspresi konstan, misalnya ukuran array bawaan yang tetap. Inisialisasi kurung kurawal membantu mendeteksi konversi yang mempersempit nilai. Contoh int nilai{2.5} ditolak karena pecahan harus diubah ke tipe bilangan bulat.
+
+Pembagian dua int menghasilkan bilangan bulat. Pada 5 / 2, hasilnya 2. Jika hasil yang diinginkan 2.5, ubah salah satu operand menjadi double sebelum pembagian, misalnya static_cast<double>(total) / jumlah. Menaruh hasil 5 / 2 ke variabel double setelah menghitungnya menghasilkan 2.0. Periksa juga apakah pembagi bisa bernilai nol sebelum melakukan pembagian.
+
+    int main() {
+        int total = 5;
+        int jumlah = 2;
+        double rata_rata = static_cast<double>(total) / jumlah;
+        return rata_rata == 2.5 ? 0 : 1;
+    }
+
+Sumber
+https://learn.microsoft.com/en-us/cpp/cpp/fundamental-types-cpp?view=msvc-180
+https://learn.microsoft.com/en-us/cpp/cpp/initializers?view=msvc-170
+https://www.open-std.org/JTC1/SC22/WG21/docs/papers/2017/n4659.pdf#page=107
+
+## Percabangan dan operator pembanding
+Gunakan if untuk menjalankan satu blok ketika kondisinya benar. else berjalan saat kondisi if salah. Pada rangkaian if, else if, dan else, cabang diperiksa dari atas dan blok pertama yang cocok dijalankan. Kalau beberapa rentang saling mencakup, taruh kondisi yang lebih spesifik dahulu. Contohnya, periksa nilai minimal 85 sebelum nilai minimal 70 jika hasil keduanya berbeda.
+
+Operator == membandingkan nilai, sementara operator = memberi nilai baru. Di dalam kondisi, if (nilai = 90) bisa lolos cek sintaks dan mengubah nilai menjadi 90. Jika niatnya membandingkan, tulis if (nilai == 90). Operator != menguji ketidaksamaan. Gabungkan syarat dengan && jika semuanya harus benar, atau || jika salah satu cukup. Untuk tipe bawaan, && berhenti jika bagian kiri sudah salah dan || berhenti jika bagian kiri sudah benar. Gunakan tanda kurung ketika penggabungan kondisi sulit dibaca.
+
+    int main() {
+        int nilai = 90;
+        if (nilai < 0 || nilai > 100) {
+            return 1;
+        } else if (nilai >= 85) {
+            return 0;
+        }
+        return 2;
+    }
+
+Kalau kondisi tampak diabaikan, cek tiga hal. Pastikan operatornya benar, pastikan tidak ada titik koma setelah if, dan pastikan semua baris yang seharusnya bersyarat berada di dalam blok yang sama. Pada switch, break menghentikan cabang agar eksekusi tidak lanjut ke case berikutnya. Gunakan default untuk menangani nilai yang tidak cocok dengan case yang tersedia.
+
+Sumber
+https://learn.microsoft.com/en-us/cpp/cpp/if-else-statement-cpp?view=msvc-180
+https://learn.microsoft.com/en-us/cpp/cpp/statements-cpp?view=msvc-170
+
+## Perulangan for dan kondisi berhenti
+Perulangan for klasik punya tiga bagian yang dipisah dengan dua titik koma di dalam tanda kurung. Bagian awal mengatur keadaan awal, bagian tengah menentukan kondisi untuk melanjutkan, dan bagian akhir dijalankan setelah satu iterasi selesai. Pada for (int i = 0; i < 5; ++i), i mulai dari nol. Badan loop dijalankan selama i kurang dari lima, sehingga nilai i di badan loop adalah nol, satu, dua, tiga, dan empat. Jika kondisi awal sudah salah, badan loop dilewati.
+
+Periksa operator pembanding saat jumlah iterasi meleset. Mengganti i < 5 dengan i <= 5 menambahkan satu iterasi dengan nilai i sama dengan lima. Saat mengakses koleksi dengan lima elemen, indeks yang sesuai adalah nol sampai empat. Range-based for, misalnya for (int nilai : data), membaca elemen dari suatu rentang tanpa menulis indeks sendiri. Banyaknya pernyataan loop dalam kode dan banyaknya iterasi yang terjadi saat program berjalan adalah dua ukuran berbeda.
+
+while mengecek kondisi sebelum setiap putaran. do-while menjalankan badan sekali sebelum mengecek kondisi dan memakai titik koma setelah while. Infinite loop atau perulangan tak berujung bisa terjadi jika kondisi berhenti selalu benar. Pada while (i < 5), cek apakah i berubah ke arah lima pada setiap jalur yang perlu maju. ++i yang hilang, penghitung yang selalu disetel ulang, atau continue yang melewati pembaruan penghitung dapat membuat loop tidak berhenti. Dalam for klasik, continue tetap melanjutkan ke ekspresi pembaruan sebelum kondisi dicek ulang.
+
+    #include <iostream>
+
+    int main() {
+        int i = 0;
+        while (i < 5) {
+            std::cout << i << '\n';
+            ++i;
+        }
+    }
+
+Contoh itu mencetak 0 sampai 4 ketika dijalankan. Menghapus ++i membuat kondisi terus terpenuhi karena i tetap nol. break berguna jika loop perlu berakhir segera ketika data yang dicari ditemukan. Untuk mendiagnosis off-by-one, tulis nilai penghitung saat mulai dan saat kondisi pertama kali gagal. Gunakan i < jumlah untuk mengunjungi posisi nol sampai jumlah dikurangi satu.
+
+Sumber
+https://learn.microsoft.com/en-us/cpp/cpp/for-statement-cpp?view=msvc-170
+https://learn.microsoft.com/en-us/cpp/cpp/while-statement-cpp?view=msvc-170
+https://learn.microsoft.com/en-us/cpp/cpp/range-based-for-statement-cpp?view=msvc-170
+
+## Array dan std::vector
+Array bawaan seperti int nilai[3] memiliki tiga elemen. Ukuran array bawaan dengan bentuk ini ditentukan ketika dikompilasi. std::vector juga menyimpan elemen secara berurutan, tetapi ukurannya bisa berubah. Gunakan header <vector> untuk mendeklarasikan std::vector, push_back() untuk menambahkan elemen di akhir, dan size() untuk membaca jumlah elemen saat ini. Pada std::vector<int>, tipe elemennya adalah int.
+
+Pada vector, akses v[0] meminta elemen pertama. Pemeriksaan batas harus dijaga saat menggunakan operator []. Dengan v.at(0), vector memeriksa indeks dan melempar std::out_of_range jika indeks berada di luar jangkauan. Pemilihan array atau vector bisa dijelaskan dari kebutuhan ukuran koleksi. Array cocok jika ukuran tetap sudah diketahui, sedangkan vector memudahkan penambahan atau penghapusan elemen selama program berjalan.
+
+Pada array dengan sembilan elemen, indeks yang valid adalah 0 sampai 8. Elemen ke-10 berarti indeks 9. Mengakses data[9] pada int data[9] berada di luar batas atau out of bounds, dengan perilaku tak terdefinisi saat dieksekusi. Jika pengguna memilih posisi dari 1 sampai 9, validasi posisi sebelum menguranginya. Ini juga mencegah posisi 0 menjadi indeks minus satu.
+
+    #include <iostream>
+
+    int main() {
+        constexpr int jumlah = 9;
+        int data[jumlah]{};
+        int posisi = 0;
+        if (!(std::cin >> posisi) || posisi < 1 || posisi > jumlah) {
+            std::cout << "Pilih posisi 1 sampai 9.\n";
+            return 1;
+        }
+        std::cout << data[posisi - 1] << '\n';
+    }
+
+size() melaporkan jumlah elemen yang sudah ada. capacity() menunjukkan berapa elemen yang bisa ditampung sebelum vector perlu mengalokasikan ulang penyimpanan. reserve(9) meminta kapasitas untuk setidaknya sembilan elemen, tetapi size tetap sama. resize(9) mengubah jumlah elemennya menjadi sembilan. Kalau baru memanggil reserve pada vector kosong, gunakan push_back untuk menambahkan elemen pertama sebelum mengakses indeks nol. Rentang indeks yang valid ditentukan oleh size, termasuk ketika capacity lebih besar.
+
+Sumber
+https://learn.microsoft.com/en-us/cpp/cpp/arrays-cpp?view=msvc-170
+https://learn.microsoft.com/en-us/cpp/standard-library/vector-class?view=msvc-170
+
+## Input, output, dan std::string
+std::cin dan std::cout berasal dari <iostream>. Operator >> mengambil input sesuai tipe target, sedangkan << mengirim nilai ke output. Gunakan std::string dari <string> untuk teks yang panjangnya dapat berubah. Akses nama.size() untuk panjangnya dan std::getline untuk membaca satu baris yang dapat berisi spasi. Operator >> pada string membaca satu kata yang dibatasi whitespace.
+
+Jika std::getline langsung menghasilkan string kosong setelah std::cin >> umur, periksa sisa karakter newline di input. Ekstraksi angka biasanya membaca angkanya dan menyisakan newline, lalu getline menemukan newline itu sebagai akhir baris. Jika seluruh sisa baris angka memang ingin dibuang, panggil std::cin.ignore dengan batas std::numeric_limits<std::streamsize>::max() dan delimiter '\n' sebelum getline. Pilihan lain adalah std::getline(std::cin >> std::ws, nama). std::ws melewati whitespace di depan, termasuk baris kosong dan spasi awal, sehingga cocok hanya saat spasi itu boleh dibuang.
+
+    #include <iostream>
+    #include <limits>
+    #include <string>
+
+    int main() {
+        int umur = 0;
+        if (!(std::cin >> umur)) {
+            std::cout << "Umur harus berupa angka.\n";
+            return 1;
+        }
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::string nama;
+        if (std::getline(std::cin, nama)) {
+            std::cout << nama << '\n';
+        }
+    }
+
+Jika input angka gagal dibaca, periksa status stream sebelum memakai angkanya. Untuk meminta ulang dalam loop, clear() menghapus status gagal dan ignore() dapat membuang input yang masih tersisa. Kalau stream sudah mencapai akhir input, keluar dari loop agar program tidak terus meminta data yang tidak bisa datang.
+
+Sumber
+https://learn.microsoft.com/en-us/cpp/standard-library/basic-istream-class?view=msvc-170
+https://learn.microsoft.com/en-us/cpp/standard-library/string-functions?view=msvc-170
+
+## Fungsi, tipe hasil, dan return
+Deklarasi fungsi memperkenalkan nama, tipe hasil, dan parameter agar pemanggilan dapat diperiksa oleh compiler. Definisi fungsi juga menyertakan badan fungsi. Sebagai contoh, int tambah(int a, int b) menyatakan fungsi dengan dua parameter int dan hasil int. Badannya dapat mengembalikan a + b. Fungsi yang mengembalikan nilai memakai return dengan ekspresi yang sesuai dengan tipe hasilnya. Fungsi bertipe void dapat menggunakan return tanpa ekspresi untuk keluar lebih awal.
+
+Saat compiler mengatakan suatu fungsi belum dideklarasikan pada lokasi pemanggilan, periksa ejaan, letak deklarasi, dan apakah header yang diperlukan sudah disertakan. Pada fungsi pustaka standar, nama yang dipakai juga dapat memerlukan awalan std::. Jika compiler dapat membaca deklarasi tetapi definisi fungsi yang dibutuhkan tidak ditemukan saat tahap linking, perbaikannya biasanya berkaitan dengan definisi atau konfigurasi build.
+
+Parameter int nilai diterima sebagai salinan, sehingga perubahan pada parameter tidak mengubah int milik pemanggil. Parameter int& nilai dapat mengubah variabel asli. Parameter const std::string& nama memberi akses baca ke objek yang diterima tanpa perlu membuat salinan string. Gunakan bentuk parameter yang menunjukkan dengan jelas apakah fungsi perlu mengubah argumen.
+
+    void tambah_satu(int& nilai) {
+        ++nilai;
+    }
+
+    int main() {
+        int nilai = 4;
+        tambah_satu(nilai);
+        return nilai == 5 ? 0 : 1;
+    }
+
+Untuk fungsi biasa dengan tipe hasil int, pastikan setiap jalur yang mencapai akhir badan mengembalikan nilai. Fungsi main punya aturan khusus, yaitu mencapai akhir badan setara dengan return 0. Menampilkan hasil melalui std::cout dan mengembalikan nilai melalui return punya fungsi berbeda. Pemanggil bisa menyimpan nilai return, meneruskannya ke fungsi lain, atau mengujinya dalam sebuah kondisi.
+
+Sumber
+https://learn.microsoft.com/en-us/cpp/cpp/functions-cpp?view=msvc-170
+https://gcc.gnu.org/onlinedocs/gcc/Link-Options.html
+
+## Referensi, pointer, dan lifetime
+Referensi seperti int& alias = nilai memberi nama lain untuk objek yang sama. Perubahan lewat alias berpengaruh pada nilai. Pointer seperti int* alamat = &nilai menyimpan alamat. Operator & mengambil alamat objek pada ekspresi itu, dan *alamat mengakses objek lewat alamat tersebut. nullptr dipakai saat sebuah pointer belum menunjuk objek. Periksa nullptr sebelum dereference jika tidak ada jaminan bahwa pointer terisi.
+
+    int main() {
+        int nilai = 7;
+        int& alias = nilai;
+        int* alamat = &nilai;
+        alias = 8;
+        return *alamat == 8 ? 0 : 1;
+    }
+
+Lifetime atau masa hidup objek perlu diperhatikan meskipun pointer masih menyimpan angka alamat. Variabel lokal biasa berakhir masa hidupnya saat blok keluar. Mengembalikan alamat atau referensi ke variabel lokal itu menghasilkan dangling pointer atau referensi menggantung. Untuk hasil hitung sederhana, kembalikan nilainya. Pada vector, pengalokasian ulang penyimpanan membuat pointer, iterator, dan referensi lama ke elemen tidak valid. Ambil kembali alamat elemen setelah perubahan yang mungkin memicu pengalokasian ulang.
+
+Memeriksa pointer terhadap nullptr membantu mengenali pointer kosong. Pointer yang menggantung bisa tetap memiliki nilai alamat yang bukan nullptr, sehingga pengecekan ini hanya berguna untuk keadaan kosong. Saat debugging, telusuri siapa yang memiliki objek, kapan objek dibuat, kapan objek dimusnahkan, dan apakah koleksinya berubah sebelum pointer dipakai kembali.
+
+Sumber
+https://learn.microsoft.com/en-us/cpp/cpp/pointers-cpp?view=msvc-180
+https://learn.microsoft.com/en-us/cpp/cpp/references-cpp?view=msvc-170
+https://learn.microsoft.com/en-us/cpp/standard-library/vector-class?view=msvc-170
+
+## Struct, class, dan constructor
+struct dan class sama-sama bisa menyimpan data dan fungsi anggota. Secara default anggota struct bersifat public, sedangkan anggota class bersifat private. Gunakan operator titik untuk mengakses anggota objek, seperti siswa.nilai. Untuk pointer ke objek, tulis siswa->nilai. Jika compiler melaporkan anggota private, periksa apakah akses tersebut memang perlu tersedia melalui fungsi public.
+
+Constructor dipanggil saat objek dibuat. Constructor memakai nama yang sama dengan class dan tidak punya tipe hasil. Daftar inisialisasi anggota, seperti nilai_(nilai), mengisi anggota sebelum badan constructor berjalan. Urutan inisialisasi mengikuti urutan deklarasi anggota di dalam class. Fungsi anggota bertanda const setelah tanda kurung menjanjikan akses baca terhadap keadaan objek melalui fungsi itu, sehingga cocok untuk fungsi yang hanya mengambil nilai.
+
+    class Skor {
+    public:
+        explicit Skor(int nilai) : nilai_(nilai) {}
+
+        int nilai() const {
+            return nilai_;
+        }
+
+    private:
+        int nilai_;
+    };
+
+    int main() {
+        Skor ujian{90};
+        return ujian.nilai() == 90 ? 0 : 1;
+    }
+
+Jika compiler berkata tidak menemukan constructor yang cocok, bandingkan argumen saat objek dibuat dengan parameter constructor yang tersedia. Memiliki constructor dengan parameter saja biasanya membuat bentuk Skor ujian{} tidak tersedia. Berikan nilai awal yang sesuai, atau tambahkan constructor default jika objek kosong memang punya arti untuk desainnya.
+
+Sumber
+https://learn.microsoft.com/en-us/cpp/cpp/constructors-cpp?view=msvc-180
+https://learn.microsoft.com/en-us/cpp/cpp/fundamental-types-cpp?view=msvc-180
+
+## Header, namespace, dan linking
+Header biasanya berisi deklarasi yang diperlukan oleh lebih dari satu file. Sebagai contoh, matematika.hpp dapat mendeklarasikan int tambah(int, int); dan matematika.cpp dapat mendefinisikannya. File utama menyertakan header melalui #include "matematika.hpp". Gunakan #include <iostream> untuk deklarasi pustaka standar terkait stream. Namespace std mengelompokkan nama pustaka standar, sehingga tulis std::cout dan std::vector di tempat yang membutuhkannya.
+
+Compiler membaca setiap unit sumber dan memeriksa apakah deklarasi yang terlihat cocok dengan pemanggilannya. Linker kemudian menggabungkan file objek dan mencari definisi simbol yang dibutuhkan. Pesan undefined reference biasanya berarti ada pemanggilan yang sudah diterima compiler tetapi linker tidak menemukan definisinya. Cek apakah file .cpp yang berisi fungsi ikut dibangun, apakah nama dan tipe parameter persis sama, dan apakah definisinya berada di namespace yang diharapkan. Pemeriksaan -fsyntax-only bisa lolos pada kasus ini karena tahap linking belum berlangsung.
+
+Jika pesan berbunyi No such file or directory pada #include, mulai dari ejaan header dan lokasi pencarian include. Jika linker melaporkan multiple definition, cek apakah definisi fungsi biasa disalin ke beberapa file atau diletakkan langsung di header yang dipakai banyak unit sumber. Header guard membantu menghindari penyertaan ganda di satu unit sumber. Untuk fungsi biasa yang dibagikan, pola awal yang mudah diperiksa adalah satu deklarasi di header dan satu definisi di file .cpp.
+
+Sumber
+https://learn.microsoft.com/en-us/cpp/cpp/header-files-cpp?view=msvc-180
+https://learn.microsoft.com/en-us/cpp/cpp/namespaces-cpp?view=msvc-180
+https://gcc.gnu.org/onlinedocs/gcc/Link-Options.html
+
+## Algoritma pustaka standar dan iterator
+Header <algorithm> menyediakan operasi umum seperti std::sort dan std::find. Banyak algoritma menerima rentang yang dimulai pada iterator pertama dan berakhir sebelum iterator terakhir. Pada vector, begin() menunjuk ke posisi awal dan end() mewakili posisi setelah elemen terakhir. Jika vector kosong, begin dan end sama. Jangan membaca *end() karena posisi itu tidak berisi elemen.
+
+std::sort mengurutkan rentang dan mengubah urutannya secara langsung. Gunakan std::sort(data.begin(), data.end()) untuk mengurutkan seluruh vector dari kecil ke besar. std::find mencari nilai dan mengembalikan iterator ke kecocokan pertama. Jika tidak ketemu, hasilnya sama dengan iterator akhir yang diberikan ke fungsi. Cek iterator sebelum dereference. Memanggil find pada data yang belum diurutkan tetap bisa menemukan nilai. Algoritma pencarian lain seperti std::binary_search memerlukan rentang yang sudah disiapkan sesuai aturan pengurutannya.
+
+    #include <algorithm>
+    #include <vector>
+
+    int main() {
+        std::vector<int> data{4, 2, 7};
+        std::sort(data.begin(), data.end());
+        auto ditemukan = std::find(data.begin(), data.end(), 7);
+        if (ditemukan != data.end()) {
+            return *ditemukan == 7 ? 0 : 1;
+        }
+        return 1;
+    }
+
+Iterator berlaku untuk koleksi dan keadaan koleksi yang sesuai. Jika menambah atau menghapus elemen selama iterasi, cek aturan invalidasi dari kontainernya. Pada vector, pengalokasian ulang penyimpanan setelah penambahan dapat membuat iterator lama tidak valid. Gunakan kembali begin dan end setelah perubahan yang membatalkan iterator.
+
+Sumber
+https://learn.microsoft.com/en-us/cpp/standard-library/algorithm-functions?view=msvc-180
+https://learn.microsoft.com/en-us/cpp/standard-library/vector-class?view=msvc-170
+
+## Exception dan penanganan error
+Exception adalah mekanisme untuk melaporkan kegagalan yang muncul saat program berjalan. Kode yang mungkin melempar exception dapat ditempatkan di blok try. catch menangani exception yang cocok dengan jenis yang dituliskan. Gunakan referensi const untuk menangkap exception pustaka tanpa menyalinnya, misalnya catch (const std::out_of_range& error). Pesan dari error.what() dapat ditampilkan untuk membantu mengetahui penyebab kegagalan.
+
+Salah satu contoh adalah std::vector::at() dengan indeks di luar batas. Operasi tersebut melempar std::out_of_range, sedangkan operator [] pada vector C++17 mengharuskan pemanggil menjaga sendiri batas indeksnya. catch tidak membuat akses operator [] di luar batas menjadi aman. Untuk input seperti nomor menu yang mudah diperiksa, validasi nilai sebelum mengakses koleksi. Gunakan catch untuk melaporkan atau menangani kegagalan yang memang disampaikan melalui exception.
+
+    #include <iostream>
+    #include <stdexcept>
+    #include <vector>
+
+    int main() {
+        const std::vector<int> data{10, 20, 30};
+        try {
+            std::cout << data.at(5) << '\n';
+        } catch (const std::out_of_range& error) {
+            std::cerr << "Indeks tidak valid. " << error.what() << '\n';
+            return 1;
+        }
+    }
+
+Tangani hanya error yang dapat dijelaskan atau diperbaiki pada bagian itu. Misalnya, tampilkan pesan dan minta input kembali jika posisi meleset. Bila satu blok menangani berbagai jenis exception, tangkap jenis yang lebih spesifik sebelum kelas dasar yang juga dapat menangkapnya. Pesan dari exception menggambarkan keadaan saat eksekusi, sehingga pemeriksaan sintaks tidak bisa menunjukkan seluruh jalur yang mungkin melempar exception.
+
+Sumber
+https://learn.microsoft.com/en-us/cpp/cpp/try-throw-and-catch-statements-cpp?view=msvc-170
+https://learn.microsoft.com/en-us/cpp/standard-library/vector-class?view=msvc-170
+
+## Membaca diagnostik compiler tanpa menjalankan program
+GCC menyediakan opsi -fsyntax-only untuk memeriksa sumber tanpa melanjutkan ke pembuatan program. Dengan g++ -std=c++17 -fsyntax-only, compiler membaca program menurut mode C++17, memeriksa sintaks, dan dapat melaporkan masalah seperti nama yang belum dideklarasikan atau ketidakcocokan tipe. Tahap linking dan eksekusi berada di luar pemeriksaan ini. Hasil pemeriksaan juga bergantung pada compiler, standar yang dipilih, dan ketersediaan header yang dipakai kode.
+
+Catat baris dan kolom dari diagnostik, lalu periksa pernyataan pada lokasi itu dan baris tepat sebelumnya. Mulai dari error pertama, karena satu kesalahan dapat memicu laporan tambahan. Pisahkan hasil pemeriksaan kompilasi dari perilaku program. Kode dapat lolos pemeriksaan meskipun kondisi loop menyebabkan hasil yang salah atau indeks koleksi keluar dari batas saat program berjalan.
+
+Diagnostik error biasanya membuat pemeriksaan gagal. Warning menunjukkan pola yang mencurigakan dan dapat tetap muncul pada kode yang lolos. Note memberi konteks tambahan, misalnya lokasi deklarasi atau kandidat fungsi yang dipertimbangkan compiler. Pada proyek dengan header, baca nama file di awal pesan, karena lokasi bisa menunjuk ke header yang disertakan. Jika potongan dikirim ke compiler sebagai teks, nama <stdin> merujuk pada potongan itu sendiri.
+
+Untuk pesan was not declared in this scope, mulai dari ejaan, deklarasi sebelumnya, lokasi blok, dan namespace. Untuk no matching function, bandingkan jumlah argumen serta tipenya dengan deklarasi yang tersedia. Pada expected sebelum token tertentu, cari tanda baca atau kurung yang hilang sebelum token yang disebut. Opsi -Wall dan -Wextra menyediakan lebih banyak warning saat dipakai dalam pemeriksaan terpisah. Peringatan bergantung pada compiler dan konfigurasinya, jadi hasil lolos hanya mencakup pemeriksaan yang benar-benar dilakukan.
+
+Sumber
+https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html
+https://gcc.gnu.org/onlinedocs/gcc/C_002b_002b-Dialect-Options.html
+
+## Bug logika, undefined behavior, dan debugging
+Bug logika terjadi saat program berjalan tetapi memberi hasil yang salah untuk tujuan pengguna. Contohnya, rumus rata-rata dapat membagi dua bilangan bulat dan membuang pecahan. Kondisi berhenti yang salah dapat mengulangi satu putaran ekstra. Tuliskan hasil yang diharapkan, lalu lacak perubahan variabel pada contoh kecil. Periksa juga nilai kosong, elemen pertama, elemen terakhir, dan satu nilai setelah batas. Kasus batas sering lebih mudah memperlihatkan kesalahan daripada data yang panjang.
+
+Undefined behavior berarti standar C++ tidak menentukan hasil program untuk operasi itu. Contohnya adalah membaca array di luar batas, membagi bilangan bulat dengan nol, dan melampaui rentang bilangan bulat bertanda. Program mungkin tampak berhasil pada satu input atau satu cara membangun program lalu gagal pada kondisi lain. Sebuah crash dapat menjadi gejala, tetapi program dapat menghasilkan angka yang keliru tanpa berhenti. Jangan mengandalkan hasil pengamatan satu kali untuk menyimpulkan bahwa aksesnya aman.
+
+Saat men-debug program sendiri, sederhanakan input sampai masalahnya bisa diulang. Gunakan breakpoint pada baris yang dicurigai dan inspeksi nilai variabel sebelum dan sesudah pernyataan. GCC menyediakan AddressSanitizer untuk mendeteksi beberapa kesalahan akses memori dan UndefinedBehaviorSanitizer untuk beberapa operasi tak terdefinisi. Keduanya mendeteksi masalah pada jalur yang dijalankan ketika program diuji. DevAgent memeriksa sumber dengan mode sintaks dan bisa menjelaskan risiko, sehingga contoh yang lolos cek sintaks masih perlu penalaran atau pengujian untuk memeriksa perilakunya.
+
+Sumber
+https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html
+https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html
+https://www.open-std.org/JTC1/SC22/WG21/docs/papers/2017/n4659.pdf#page=107

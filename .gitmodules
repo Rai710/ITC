@@ -1,0 +1,3 @@
+[submodule "fall-human"]
+	path = Computer-Vision/fall-human
+	url = https://github.com/Rai710/fall-human.git
